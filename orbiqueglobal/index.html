@@ -459,13 +459,16 @@ document.querySelectorAll('svg.flower').forEach(s=>s.innerHTML=flowerMarkup);
 /* ---------- intro: dots swirl in to build the flower, then the lockup settles into the header ---------- */
 (function(){
   const intro=document.getElementById('intro'),lock=document.getElementById('introLock'),nav=document.getElementById('navLock');
-  let seen=false;try{seen=sessionStorage.getItem('orbique-intro')==='1';}catch(e){}
+  /* the intro plays on every load, refresh included: start at the top and jump to any #section once it ends */
+  let target=null;try{if(location.hash.length>1)target=document.getElementById(decodeURIComponent(location.hash.slice(1)));}catch(e){}
+  try{history.scrollRestoration='manual';}catch(e){}
+  scrollTo(0,0);
   const page=[...document.querySelectorAll('body>header,body>main,body>footer')],skip=document.getElementById('skip');
   const finish=()=>{if(intro.classList.contains('gone'))return;const hadFocus=document.activeElement===skip;
     intro.classList.add('gone');document.body.classList.add('intro-done','hero-in');document.documentElement.style.overflow='';
     page.forEach(el=>el.inert=false);if(hadFocus)document.getElementById('h1').focus({preventScroll:true});
-    window.dispatchEvent(new Event('scroll'));try{sessionStorage.setItem('orbique-intro','1');}catch(e){}};
-  if(seen||location.hash.length>1){finish();return;}
+    if(target)target.scrollIntoView({block:'start'});
+    window.dispatchEvent(new Event('scroll'));};
   /* hold the page still under the overlay so the header state and headline reveal stay in sync */
   document.documentElement.style.overflow='hidden';page.forEach(el=>el.inert=true);
   const dots=[...lock.querySelectorAll('circle')],fl=lock.querySelector('.flower');
